@@ -9,6 +9,7 @@ const typeDefs = `#graphql
     text: String!
     type: String! # TEXT, MULTIPLE_CHOICE, CHECKBOX, DATE
     options: [String!] # Варіанти відповідей (для TEXT/DATE буде null)
+    required: Boolean!
   }
 
   type Form {
@@ -34,6 +35,7 @@ const typeDefs = `#graphql
     text: String!
     type: String!
     options: [String!]
+    required: Boolean!
   }
 
   input AnswerInput {
@@ -52,6 +54,8 @@ const typeDefs = `#graphql
   type Mutation {
     createForm(title: String!, description: String, questions: [QuestionInput!]!): Form!
     submitResponse(formId: ID!, answers: [AnswerInput!]!): Response!
+    deleteForm(id: ID!): Boolean!
+    updateForm(id: ID!, title: String!, description: String, questions: [QuestionInput!]!): Form!
   }
 `;
 
@@ -79,7 +83,7 @@ const resolvers = {
         // Додаємо згенерований id до кожного питання
         questions: args.questions.map((q: any) => ({ ...q, id: generateId() }))
       };
-      
+
       forms.push(newForm);
       return newForm;
     },
@@ -90,9 +94,31 @@ const resolvers = {
         formId: args.formId,
         answers: args.answers
       };
-      
+
       responses.push(newResponse);
       return newResponse;
+    },
+
+    deleteForm: (_: unknown, args: { id: string }) => {
+      const initialFormsCount = forms.length;
+      forms = forms.filter(f => f.id !== args.id);
+      responses = responses.filter(r => r.formId !== args.id);
+      return forms.length < initialFormsCount;
+    },
+
+    updateForm: (_: unknown, args: { id: string; title: string; description?: string; questions: Array<{ text: string; type: string; options?: string[]; required: boolean }> }) => {
+      const index = forms.findIndex(f => f.id === args.id);
+      if (index === -1) throw new Error(`Form with id ${args.id} not found`);
+
+      const updatedForm = {
+        ...forms[index],
+        title: args.title,
+        description: args.description ?? forms[index].description,
+        questions: args.questions.map(q => ({ ...q, id: generateId() }))
+      };
+
+      forms[index] = updatedForm;
+      return updatedForm;
     }
   }
 };

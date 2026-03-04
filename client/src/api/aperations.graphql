@@ -18,6 +18,7 @@ query GetForm($id: ID!) {
       text
       type
       options
+      required
     }
   }
 }
@@ -44,6 +45,27 @@ query GetResponses($formId: ID!) {
     answers {
       questionId
       value
+    }
+  }
+}
+
+# Видалити форму
+mutation DeleteForm($id: ID!) {
+  deleteForm(id: $id)
+}
+
+# Оновити існуючу форму
+mutation UpdateForm($id: ID!, $title: String!, $description: String, $questions: [QuestionInput!]!) {
+  updateForm(id: $id, title: $title, description: $description, questions: $questions) {
+    id
+    title
+    description
+    questions {
+      id
+      text
+      type
+      options
+      required
     }
   }
 }

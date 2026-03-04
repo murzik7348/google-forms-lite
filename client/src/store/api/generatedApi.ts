@@ -37,7 +37,9 @@ export type Form = {
 export type Mutation = {
   __typename?: 'Mutation';
   createForm: Form;
+  deleteForm: Scalars['Boolean']['output'];
   submitResponse: Response;
+  updateForm: Form;
 };
 
 
@@ -48,9 +50,22 @@ export type MutationCreateFormArgs = {
 };
 
 
+export type MutationDeleteFormArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
 export type MutationSubmitResponseArgs = {
   answers: Array<AnswerInput>;
   formId: Scalars['ID']['input'];
+};
+
+
+export type MutationUpdateFormArgs = {
+  description?: InputMaybe<Scalars['String']['input']>;
+  id: Scalars['ID']['input'];
+  questions: Array<QuestionInput>;
+  title: Scalars['String']['input'];
 };
 
 export type Query = {
@@ -74,12 +89,14 @@ export type Question = {
   __typename?: 'Question';
   id: Scalars['ID']['output'];
   options?: Maybe<Array<Scalars['String']['output']>>;
+  required: Scalars['Boolean']['output'];
   text: Scalars['String']['output'];
   type: Scalars['String']['output'];
 };
 
 export type QuestionInput = {
   options?: InputMaybe<Array<Scalars['String']['input']>>;
+  required: Scalars['Boolean']['input'];
   text: Scalars['String']['input'];
   type: Scalars['String']['input'];
 };
@@ -101,7 +118,7 @@ export type GetFormQueryVariables = Exact<{
 }>;
 
 
-export type GetFormQuery = { __typename?: 'Query', form?: { __typename?: 'Form', id: string, title: string, description?: string | null, questions: Array<{ __typename?: 'Question', id: string, text: string, type: string, options?: Array<string> | null }> } | null };
+export type GetFormQuery = { __typename?: 'Query', form?: { __typename?: 'Form', id: string, title: string, description?: string | null, questions: Array<{ __typename?: 'Question', id: string, text: string, type: string, options?: Array<string> | null, required: boolean }> } | null };
 
 export type CreateFormMutationVariables = Exact<{
   title: Scalars['String']['input'];
@@ -127,6 +144,23 @@ export type GetResponsesQueryVariables = Exact<{
 
 export type GetResponsesQuery = { __typename?: 'Query', responses: Array<{ __typename?: 'Response', id: string, formId: string, answers: Array<{ __typename?: 'Answer', questionId: string, value: Array<string> }> }> };
 
+export type DeleteFormMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+
+export type DeleteFormMutation = { __typename?: 'Mutation', deleteForm: boolean };
+
+export type UpdateFormMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  title: Scalars['String']['input'];
+  description?: InputMaybe<Scalars['String']['input']>;
+  questions: Array<QuestionInput> | QuestionInput;
+}>;
+
+
+export type UpdateFormMutation = { __typename?: 'Mutation', updateForm: { __typename?: 'Form', id: string, title: string, description?: string | null, questions: Array<{ __typename?: 'Question', id: string, text: string, type: string, options?: Array<string> | null, required: boolean }> } };
+
 
 export const GetFormsDocument = `
     query GetForms {
@@ -148,6 +182,7 @@ export const GetFormDocument = `
       text
       type
       options
+      required
     }
   }
 }
@@ -178,6 +213,32 @@ export const GetResponsesDocument = `
   }
 }
     `;
+export const DeleteFormDocument = `
+    mutation DeleteForm($id: ID!) {
+  deleteForm(id: $id)
+}
+    `;
+export const UpdateFormDocument = `
+    mutation UpdateForm($id: ID!, $title: String!, $description: String, $questions: [QuestionInput!]!) {
+  updateForm(
+    id: $id
+    title: $title
+    description: $description
+    questions: $questions
+  ) {
+    id
+    title
+    description
+    questions {
+      id
+      text
+      type
+      options
+      required
+    }
+  }
+}
+    `;
 
 const injectedRtkApi = api.injectEndpoints({
   endpoints: (build) => ({
@@ -196,9 +257,15 @@ const injectedRtkApi = api.injectEndpoints({
     GetResponses: build.query<GetResponsesQuery, GetResponsesQueryVariables>({
       query: (variables) => ({ document: GetResponsesDocument, variables })
     }),
+    DeleteForm: build.mutation<DeleteFormMutation, DeleteFormMutationVariables>({
+      query: (variables) => ({ document: DeleteFormDocument, variables })
+    }),
+    UpdateForm: build.mutation<UpdateFormMutation, UpdateFormMutationVariables>({
+      query: (variables) => ({ document: UpdateFormDocument, variables })
+    }),
   }),
 });
 
 export { injectedRtkApi as api };
-export const { useGetFormsQuery, useLazyGetFormsQuery, useGetFormQuery, useLazyGetFormQuery, useCreateFormMutation, useSubmitResponseMutation, useGetResponsesQuery, useLazyGetResponsesQuery } = injectedRtkApi;
+export const { useGetFormsQuery, useLazyGetFormsQuery, useGetFormQuery, useLazyGetFormQuery, useCreateFormMutation, useSubmitResponseMutation, useGetResponsesQuery, useLazyGetResponsesQuery, useDeleteFormMutation, useUpdateFormMutation } = injectedRtkApi;
 
