@@ -1,13 +1,112 @@
-What's done so far:
+<div align="center">
 
-Initialized a monorepo structure (client + server) using npm workspaces.
+# 📋 Google Forms Lite — Fullstack Form Builder
 
-Backend: Set up a Node.js + Apollo GraphQL server. Created the schema for forms/questions and mocked an in-memory database using arrays (as requested in the task).
+**Веб-платформа для створення опитувань, збору відповідей та візуальної аналітики результатів**  
+Fullstack-монорепозиторій на базі `React`, `TypeScript`, `Redux Toolkit (RTK Query)`, `Apollo GraphQL` та `GraphQL Codegen`.
 
-Frontend: Scaffolded React with Vite. Set up Redux Toolkit and RTK Query.
+<br/>
 
-Configured GraphQL Code Generator so it automatically creates TS types and React hooks based on the backend schema. No manual typing for requests!
+<img src="https://go-skill-icons.vercel.app/api/icons?i=react,ts,redux,apollo,graphql,nodejs,vite&perline=15" alt="Tech Stack" />
 
-Added React Router and a basic Home page layout.
+</div>
 
-Next steps: Build the Form Builder UI to create and save new forms.
+---
+
+## 🎯 Навіщо створено проєкт
+
+Стандартні конструктори форм часто перевантажені зайвими налаштуваннями або не дають можливості швидко розгорнути власне внутрішнє рішення (self-hosted) із суворою типізацією між фронтендом і бекендом.  
+
+**Google Forms Lite** — легкий та швидкий веб-конструктор форм і анкет із Drag-and-Drop редактором питань, публічною сторінкою проходження опитування та вбудованою аналітикою відповідей на графіках.
+
+---
+
+## 👥 Хто клієнти та цільова аудиторія
+
+- **HR-команди та рекрутери:** анкети кандидатів, опитування задоволеності команди (eNPS), збір фідбеку після онбордингу.
+- **Малий та середній бізнес:** форми зворотного зв’язку клієнтів, швидкі заявки на послуги, передзамовлення та реєстрація на події.
+- **Освітні проєкти та курси:** тестування студентів, опитування після лекцій і збір домашніх робіт.
+- **Продуктові команди:** проведення швидких UX-досліджень і валідація гіпотез серед користувачів.
+
+---
+
+## ✨ Що реалізовано в додатку
+
+1. **🏠 Дашборд форм (`Home`):**
+   - Перегляд усіх створених анкет, швидкий перехід до редагування, проходження форми або перегляду відповідей, видалення неактуальних форм.
+2. **🛠️ Конструктор форм (`FormBuilder`):**
+   - Створення та редагування заголовка й опису форми.
+   - Підтримка 4 типів питань: коротка текстова відповідь (`TEXT`), вибір одного варіанта (`MULTIPLE_CHOICE`), чекбокси з кількома відповідями (`CHECKBOX`) та вибір дати (`DATE`).
+   - Зміна порядку питань перетягуванням (**Drag & Drop** через `@hello-pangea/dnd`) та позначка обов’язкових полів (`required`).
+3. **📝 Сторінка заповнення форми (`FormFiller`):**
+   - Чистий клієнтський інтерфейс проходження опитування з перевіркою обов’язкових питань перед відправкою.
+4. **📊 Аналітика відповідей (`FormResponses`):**
+   - Зведена статистика отриманих відповідей та інтерактивна візуалізація розподілу варіантів за допомогою графіків `Recharts`.
+5. **⚡ Наскрізна типізація клієнт ↔ сервер:**
+   - Завдяки `GraphQL Code Generator` усі GraphQL-запити та мутації автоматично компілюються у типізовані React-хуки для `RTK Query` без ручного дублювання інтерфейсів.
+
+---
+
+## 🛠️ Що використовувалось (Технологічний стек)
+
+| Частина | Технології та бібліотеки |
+|---|---|
+| **Архітектура** | `npm workspaces` Monorepo (`client` + `server`), `Concurrently` |
+| **Frontend (`client`)** | `React 18`, `TypeScript`, `Vite`, `React Router v6` |
+| **Стейт і кешування** | `Redux Toolkit`, `RTK Query`, `@rtk-query/graphql-request-base-query` |
+| **UI та візуалізація** | `@hello-pangea/dnd` (Drag & Drop питань), `Recharts` (діаграми відповідей) |
+| **Backend (`server`)** | `Node.js`, `@apollo/server` (Apollo GraphQL v4), `TypeScript`, `ts-node`, `nodemon` |
+| **Кодогенерація** | `@graphql-codegen/cli`, `typescript-operations`, `typescript-rtk-query` |
+
+---
+
+## 🔜 Що має бути далі (Roadmap)
+
+- [ ] **Постійна база даних:** підключення `PostgreSQL` / `SQLite` через `Prisma` замість in-memory сховища.
+- [ ] **Авторизація та робочі простори:** особисті кабінети авторів форм, ролі доступу для команд.
+- [ ] **Експорт результатів:** вивантаження відповідей у форматах `CSV` / `Excel (.xlsx)` та вебхуки у Telegram / Slack при новій заявці.
+- [ ] **Умовна логіка (Branching):** показ наступного питання залежно від попередньої відповіді користувача.
+- [ ] **Публічні короткі посилання та ліміти:** обмеження за часом прийому відповідей або повторним проходженням.
+
+---
+
+## 📂 Структура монорепозиторію
+
+```text
+.
+├── client/                         # Frontend-додаток (React + Vite + TypeScript)
+│   └── src/
+│       ├── pages/
+│       │   ├── Home.tsx            # Список усіх форм та управління ними
+│       │   ├── FormBuilder.tsx     # Drag-and-Drop конструктор і редактор форми
+│       │   ├── FormFiller.tsx      # Публічний інтерфейс проходження опитування
+│       │   └── FormResponses.tsx   # Перегляд відповідей та графіки Recharts
+│       ├── operations.graphql      # GraphQL Queries & Mutations
+│       └── store/                  # Redux Store + згенерований RTK Query API
+├── server/                         # Backend-сервер (Apollo GraphQL + Node.js)
+│   └── src/
+│       └── index.ts                # GraphQL схема (typeDefs) та резолвери
+└── package.json                    # Кореневий конфіг npm workspaces
+```
+
+---
+
+## 🚀 Запуск проєкту
+
+```bash
+# 1. Встановлення залежностей для client та server
+npm install
+
+# 2. Одночасний запуск GraphQL-сервера (порт 4000) та клієнта (порт 5173)
+npm run dev
+
+# 3. Оновлення автозгенерованих TypeScript-хуків після змін схеми
+npm run generate -w client
+```
+
+---
+
+## 👨‍💻 Автор
+
+**Дмитро Мурза** — Front-End & Mobile Developer  
+[Портфоліо](https://andi.delivery/portfolio/) · [LinkedIn](https://www.linkedin.com/in/murza-dima-80097a3a6) · [Telegram](https://t.me/mur_zik8) · [GitHub](https://github.com/murzik7348)
